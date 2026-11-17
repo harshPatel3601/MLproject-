@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: heart_db
+      POSTGRES_USER: heart_user
+      POSTGRES_PASSWORD: secretpassword
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  ml_api:
+    build:
+      context: .
+      dockerfile: ml_service/Dockerfile
+    ports:
+      - "8001:8001"
+    restart: always
+
+  web:
+    build: .
+    command: sh -c "python manage.py migrate && gunicorn --bind 0.0.0.0:8000 heart_project.wsgi:application"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgres://heart_user:secretpassword@db:5432/heart_db
+      - REDIS_URL=redis://redis:6379/1
+      - ML_API_URL=http://ml_api:8001/predict
+    depends_on:
+      - db
+      - redis
+      - ml_api
+
+volumes:
+  postgres_data:

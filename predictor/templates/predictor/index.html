@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Guard AI - Risk Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #8b5cf6;
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+                              radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 1rem;
+        }
+
+        nav {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            /* -webkit-background-clip: text; */
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 900px) {
+            .grid {
+                grid-template-columns: 3fr 2fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.75rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        .tooltip {
+            margin-left: 5px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+            position: relative;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+            font-weight: normal;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            margin-top: 1rem;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-download {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.7rem 1.5rem;
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn-download:hover {
+            background: #10b981;
+            color: white;
+        }
+
+        .results-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .metric-card {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+        }
+
+        .metric-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .metric-disease { color: var(--danger); }
+        .metric-normal { color: var(--success); }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--danger));
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .alert {
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        .feedback-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            display: none;
+        }
+
+        .feedback-box h4 {
+            margin-bottom: 0.5rem;
+            color: #fca5a5;
+        }
+
+        .feedback-box ul {
+            padding-left: 1.5rem;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .feedback-box li {
+            margin-bottom: 0.3rem;
+        }
+
+        .loader {
+            display: none;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        #results {
+            opacity: 0.5;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        #results.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Sign Up</a>
+        {% endif %}
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>🫀 Heart Guard AI</h1>
+            <p>Clinical Decision Support System powered by Machine Learning</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <form id="prediction-form">
+                    {% csrf_token %}
+                    <div class="section-title">👤 Patient Vitals & Demographics</div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Age (Years)</label>
+                            <input type="number" name="age" min="18" max="100" value="54" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Sex</label>
+                            <select name="sex">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Fasting Blood Sugar > 120 mg/dL 
+                                <span class="tooltip">?<span class="tooltiptext">Normal fasting blood sugar is below 100 mg/dL. Above 120 may indicate diabetes.</span></span>
+                            </label>
+                            <select name="fasting_bs">
+                                <option value="No (Normal)">No (Normal)</option>
+                                <option value="Yes (Elevated)">Yes (Elevated)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Resting Blood Pressure 
+                                <span class="tooltip">?<span class="tooltiptext">Normal BP is around 120/80 mmHg. High BP increases heart strain.</span></span>
+                            </label>
+                            <input type="number" name="resting_bp" min="80" max="220" value="130" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Serum Cholesterol 
+                                <span class="tooltip">?<span class="tooltiptext">Desirable cholesterol is under 200 mg/dL. High cholesterol can block arteries.</span></span>
+                            </label>
+                            <input type="number" name="cholesterol" min="80" max="600" value="240" required>
+                        </div>
+                    </div>
+
+                    <div class="section-title" style="margin-top: 1rem;">🩺 Cardiac & Diagnostic Indicators</div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Chest Pain Type
+                                <span class="tooltip">?<span class="tooltiptext">TA: Typical Angina, ATA: Atypical, NAP: Non-Anginal, ASY: Asymptomatic.</span></span>
+                            </label>
+                            <select name="chest_pain">
+                                <option value="Asymptomatic (ASY)">Asymptomatic (ASY)</option>
+                                <option value="Atypical Angina (ATA)">Atypical Angina (ATA)</option>
+                                <option value="Non-Anginal Pain (NAP)">Non-Anginal Pain (NAP)</option>
+                                <option value="Typical Angina (TA)">Typical Angina (TA)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Max Heart Rate (bpm)</label>
+                            <input type="number" name="max_hr" min="60" max="220" value="140" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Exercise-Induced Angina</label>
+                            <select name="exercise_angina">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Resting ECG Results</label>
+                            <select name="resting_ecg">
+                                <option value="Normal">Normal</option>
+                                <option value="ST-T Wave Abnormality (ST)">ST-T Wave Abnormality (ST)</option>
+                                <option value="Left Ventricular Hypertrophy (LVH)">Left Ventricular Hypertrophy (LVH)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>ST Depression / Oldpeak</label>
+                            <input type="number" name="oldpeak" min="0" max="7" step="0.1" value="1.0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Peak Exercise ST Slope</label>
+                            <select name="st_slope">
+                                <option value="Downward (Down)">Downward (Down)</option>
+                                <option value="Flat" selected>Flat</option>
+                                <option value="Upward (Up)">Upward (Up)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submit-btn">
+                        <span id="btn-text">Analyze Patient Risk</span>
+                        <div class="loader" id="loader"></div>
+                    </button>
+                    
+                    {% if not user.is_authenticated %}
+                        <p style="text-align:center; font-size:0.85rem; margin-top:1rem; color:var(--text-muted);">
+                            <a href="{% url 'register' %}" style="color:var(--primary);">Sign up</a> to save your history and download PDF reports!
+                        </p>
+                    {% endif %}
+                </form>
+            </div>
+
+            <div class="card" id="results">
+                <div class="section-title">📊 Diagnosis & Risk Report</div>
+                
+                <div class="results-panel">
+                    <div class="metric-row">
+                        <div class="metric-card">
+                            <div class="metric-title">Heart Disease Risk</div>
+                            <div class="metric-value metric-disease" id="val-disease">--%</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-title">Normal Profile</div>
+                            <div class="metric-value metric-normal" id="val-normal">--%</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; color:var(--text-muted); font-size:0.8rem; margin-bottom:0.3rem;">
+                            <span>Low Risk</span>
+                            <span>High Risk</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="progress-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="alert" id="alert-box">
+                        <h3 id="alert-title" style="margin-bottom:0.5rem; font-size:1.1rem;"></h3>
+                        <p id="alert-text" style="font-size:0.95rem; line-height:1.5;"></p>
+                    </div>
+
+                    <div class="feedback-box" id="feedback-box">
+                        <h4>📋 Actionable Advice:</h4>
+                        <ul id="feedback-list"></ul>
+                    </div>
+
+                    <div id="download-container" style="display: none;">
+                        <a href="#" id="download-btn" class="btn-download" target="_blank">📄 Download PDF Report</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 3rem; color: var(--text-muted); font-size: 0.85rem;">
+            ⚕️ Medical Disclaimer: This application is for decision support and demonstration purposes using ML models. It does not replace professional clinical evaluation.
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('prediction-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submit-btn');
+            const btnText = document.getElementById('btn-text');
+            const loader = document.getElementById('loader');
+            
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch('/predict/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('results').classList.add('active');
+                    
+                    animateValue('val-disease', 0, data.prob_disease, 1000);
+                    animateValue('val-normal', 0, data.prob_normal, 1000);
+                    
+                    setTimeout(() => {
+                        document.getElementById('progress-bar').style.width = data.prob_disease + '%';
+                    }, 100);
+                    
+                    const alertBox = document.getElementById('alert-box');
+                    const alertTitle = document.getElementById('alert-title');
+                    const alertText = document.getElementById('alert-text');
+                    
+                    alertBox.style.display = 'block';
+                    
+                    if (data.prediction === 1) {
+                        alertBox.className = 'alert alert-danger';
+                        alertTitle.innerHTML = '🚨 High Risk Detected';
+                        alertText.innerHTML = `The model estimates a <strong>${data.prob_disease.toFixed(1)}% probability</strong> of an underlying cardiac condition.`;
+                    } else {
+                        alertBox.className = 'alert alert-success';
+                        alertTitle.innerHTML = '✅ Low Risk Profile';
+                        alertText.innerHTML = `The model estimates <strong>${data.prob_normal.toFixed(1)}% confidence</strong> for normal cardiac parameters.`;
+                    }
+
+                    // Feedback
+                    const feedbackBox = document.getElementById('feedback-box');
+                    const feedbackList = document.getElementById('feedback-list');
+                    feedbackList.innerHTML = '';
+                    if (data.feedback && data.feedback.length > 0) {
+                        data.feedback.forEach(item => {
+                            let li = document.createElement('li');
+                            li.textContent = item;
+                            feedbackList.appendChild(li);
+                        });
+                        feedbackBox.style.display = 'block';
+                    } else {
+                        feedbackBox.style.display = 'none';
+                    }
+
+                    // PDF Download
+                    const downloadContainer = document.getElementById('download-container');
+                    const downloadBtn = document.getElementById('download-btn');
+                    if (data.history_id) {
+                        downloadContainer.style.display = 'block';
+                        downloadBtn.href = `/report/${data.history_id}/`;
+                    } else {
+                        downloadContainer.style.display = 'none';
+                    }
+
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred while making the prediction.');
+            } finally {
+                btn.disabled = false;
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+            }
+        });
+
+        function animateValue(id, start, end, duration) {
+            let obj = document.getElementById(id);
+            if (start === end) {
+                obj.innerHTML = end.toFixed(1) + '%';
+                return;
+            }
+            let range = end - start;
+            let current = start;
+            let increment = end > start ? 1 : -1;
+            let stepTime = Math.abs(Math.floor(duration / range));
+            let timer = setInterval(function() {
+                current += increment;
+                
+                // Prevent overshooting
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    obj.innerHTML = end.toFixed(1) + '%';
+                    clearInterval(timer);
+                } else {
+                    obj.innerHTML = current.toFixed(1) + '%';
+                }
+            }, stepTime);
+        }
+    </script>
+</body>
+</html>

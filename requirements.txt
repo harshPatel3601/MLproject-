@@ -1,0 +1,15 @@
+Django>=4.0
+pandas
+numpy
+scikit-learn
+joblib
+reportlab
+python-dotenv
+google-generativeai
+psycopg2-binary
+gunicorn
+fastapi
+uvicorn
+requests
+dj-database-url
+whitenoise>=6.5.0

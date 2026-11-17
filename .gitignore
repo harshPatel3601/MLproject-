@@ -1,0 +1,33 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite database
+*.sqlite3
+db.sqlite3-journal
+
+# Collected static files
+staticfiles/
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Explicitly ensure ML model artifacts are tracked
+!KNN_heart.pkl
+!scaler.pkl
+!columns.pkl

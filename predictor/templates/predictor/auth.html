@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Heart Guard AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        h2 { margin-bottom: 2rem; color: #60a5fa; }
+        .form-group { margin-bottom: 1rem; text-align: left; }
+        .form-group label { display: block; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+        .form-group input {
+            width: 100%; padding: 0.75rem; background: rgba(15,23,42,0.6);
+            border: 1px solid var(--glass-border); border-radius: 8px; color: white;
+        }
+        .btn-submit {
+            width: 100%; padding: 1rem; background: var(--primary);
+            color: white; border: none; border-radius: 8px; font-weight: 700;
+            margin-top: 1rem; cursor: pointer; transition: 0.3s;
+        }
+        .btn-submit:hover { background: var(--primary-dark); }
+        .links { margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted); }
+        .links a { color: var(--primary); text-decoration: none; }
+        .helptext { font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 0.2rem;}
+        ul.errorlist { color: #ef4444; font-size: 0.8rem; text-align: left; list-style-type: none; margin-bottom: 1rem;}
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <h2>{{ title }}</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}
+                        <span class="helptext">{{ field.help_text|safe }}</span>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <p style="color: #ef4444; font-size: 0.8rem;">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            {% if form.non_field_errors %}
+                <div style="color: #ef4444; font-size: 0.9rem; margin-bottom: 1rem;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            <button type="submit" class="btn-submit">{{ title }}</button>
+        </form>
+        <div class="links">
+            {% if title == 'Login' %}
+                Don't have an account? <a href="{% url 'register' %}">Sign up here</a>
+            {% else %}
+                Already have an account? <a href="{% url 'login' %}">Login here</a>
+            {% endif %}
+            <br><br>
+            <a href="{% url 'index' %}">← Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>
