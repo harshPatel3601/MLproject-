@@ -36,6 +36,7 @@ ALLOWED_HOSTS = ['*'] # In production, restrict this to your actual domain name
 
 CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',
+    'https://heart-guard-ai-yk63.onrender.com',
 ]
 
 # Application definition
